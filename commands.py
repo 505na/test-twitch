@@ -1,7 +1,13 @@
+import json
 import random
 import logging
 import os
 import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from twitch_auth import refresh_access_token
 
 logger = logging.getLogger("TwitchBot")
 
@@ -131,7 +137,7 @@ def handle_cmd(connection, channel, username, chatters, ignored_users):
     """!cmd - List all commands"""
     connection.privmsg(
         channel,
-        "!test | !buu | !fmk | !hug | !kiss | !bite | !myszka | !makowiec | !ship | !60 | !dekiel | !aura | !iq | !gay | !cute | !adopt | !redflag | !greenflag | !jealous | !romantic | !princess | !prince | !princepałki | !princessa | !princepolo | !branie | !randka | !kawa | !cmd | !dc | !classic | !urlop | !reload | !update"
+        "!test | !buu | !fmk | !hug | !kiss | !bite | !myszka | !makowiec | !ship | !60 | !dekiel | !aura | !iq | !gay | !cute | !adopt | !redflag | !greenflag | !jealous | !romantic | !princess | !prince | !princepałki | !princessa | !princepolo | !branie | !randka | !kawa | !cmd | !dc | !classic | !urlop | !reload | !update | !mc | !fn | !cs"
     )
 
 
@@ -325,6 +331,135 @@ def handle_update(connection, channel, username, streamer, tags):
 
     os.execl(sys.executable, sys.executable, sys.argv[0])
 
+
+def update_game_category(category, streamer):
+    """Set the stream category through the Twitch Helix API."""
+    client_id = os.getenv("CLIENT_ID")
+    access_token = os.getenv("TWITCH_API_TOKEN")
+    if not client_id:
+        raise RuntimeError(
+            "Ustaw CLIENT_ID w .env i uruchom: python twitch_auth.py"
+        )
+    if not access_token and os.getenv("TWITCH_REFRESH_TOKEN"):
+        access_token = refresh_access_token()
+    if not access_token:
+        raise RuntimeError(
+            "Brak tokenu Twitch. Uruchom jednorazowo: python twitch_auth.py"
+        )
+
+    if access_token.startswith("oauth:"):
+        access_token = access_token[6:]
+
+    headers = {
+        "Client-ID": client_id,
+        "Authorization": f"Bearer {access_token}",
+    }
+
+    def api_request(url, method="GET", payload=None, retry_auth=True):
+        body = json.dumps(payload).encode("utf-8") if payload is not None else None
+        request_headers = headers.copy()
+        if body is not None:
+            request_headers["Content-Type"] = "application/json"
+        request = urllib.request.Request(
+            url,
+            data=body,
+            headers=request_headers,
+            method=method,
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                response_body = response.read()
+        except urllib.error.HTTPError as error:
+            if error.code == 401 and retry_auth:
+                try:
+                    headers["Authorization"] = (
+                        f"Bearer {refresh_access_token()}"
+                    )
+                except RuntimeError as refresh_error:
+                    raise RuntimeError(
+                        f"Nie udało się odświeżyć tokenu Twitch: {refresh_error}"
+                    ) from error
+                return api_request(url, method, payload, retry_auth=False)
+
+            details = error.read().decode("utf-8", errors="replace")
+            try:
+                details = json.loads(details).get("message", details)
+            except (json.JSONDecodeError, AttributeError):
+                pass
+            if error.code == 401:
+                details = (
+                    "Sprawdź uprawnienie user:edit:broadcast oraz zgodność "
+                    "CLIENT_ID z aplikacją Twitch. "
+                    f"{details}"
+                )
+            raise RuntimeError(f"Twitch API ({error.code}): {details}") from error
+        except urllib.error.URLError as error:
+            raise RuntimeError(f"Nie można połączyć się z Twitch API: {error.reason}") from error
+
+        return json.loads(response_body) if response_body else {}
+
+    users_url = "https://api.twitch.tv/helix/users"
+    users = api_request(users_url)
+    if not users.get("data"):
+        raise RuntimeError(f"Nie znaleziono kanału Twitch: {streamer}.")
+    authenticated_user = users["data"][0]
+    if authenticated_user.get("login", "").lower() != streamer.lower():
+        raise RuntimeError(
+            "TWITCH_API_TOKEN należy do konta "
+            f"{authenticated_user.get('login', 'nieznanego')}, a kanał to {streamer}. "
+            "Uruchom python twitch_auth.py, logując się jako streamer."
+        )
+    broadcaster_id = authenticated_user["id"]
+
+    games_url = "https://api.twitch.tv/helix/games?" + urllib.parse.urlencode(
+        {"name": category}
+    )
+    games = api_request(games_url)
+    if not games.get("data"):
+        raise RuntimeError(f"Nie znaleziono kategorii gry: {category}.")
+    game_id = games["data"][0]["id"]
+
+    channel_url = (
+        "https://api.twitch.tv/helix/channels?"
+        + urllib.parse.urlencode({"broadcaster_id": broadcaster_id})
+    )
+    api_request(channel_url, method="PATCH", payload={"game_id": game_id})
+
+
+def handle_game_category(connection, channel, username, streamer, tags, category):
+    """Change the stream category (streamer and moderators only)."""
+    is_streamer = username == streamer
+    is_mod = tags.get("mod") == "1"
+    is_broadcaster = "broadcaster" in tags.get("badges", "")
+    if not (is_streamer or is_mod or is_broadcaster):
+        connection.privmsg(
+            channel,
+            "Nie masz uprawnień! Tylko streamer i moderacja mogą zmienić kategorię.",
+        )
+        return
+
+    try:
+        update_game_category(category, streamer)
+    except (RuntimeError, ValueError, OSError) as error:
+        logger.exception("Nie udało się zmienić kategorii gry")
+        connection.privmsg(channel, f"Nie udało się zmienić kategorii: {error}")
+        return
+
+    connection.privmsg(channel, f"Kategoria gry zmieniona na {category}.")
+
+
+def handle_mc(connection, channel, username, streamer, tags):
+    handle_game_category(connection, channel, username, streamer, tags, "Minecraft")
+
+
+def handle_fn(connection, channel, username, streamer, tags):
+    handle_game_category(connection, channel, username, streamer, tags, "Fortnite")
+
+
+def handle_cs(connection, channel, username, streamer, tags):
+    handle_game_category(connection, channel, username, streamer, tags, "Counter-Strike")
+
+
 # Command registry - maps command names to handler functions
 COMMANDS = {
     "!test": handle_test,
@@ -359,6 +494,9 @@ COMMANDS = {
     "!urlop": handle_urlop,
     "!reload": handle_reload,
     "!update": handle_update,
+    "!mc": handle_mc,
+    "!fn": handle_fn,
+    "!cs": handle_cs,
     "!cmd": handle_cmd,
     "!dc": handle_dc,
 }
@@ -380,8 +518,8 @@ def process_command(msg, connection, channel, username, chatters, ignored_users,
                 # Special case for !dc which needs discord_link
                 if registered_command == "!dc":
                     handler(connection, channel, username, chatters, ignored_users, discord_link)
-                # Special case for !reload and !update which need streamer and tags
-                elif registered_command in {"!reload", "!update"}:
+                # Special cases that need streamer and Twitch tags
+                elif registered_command in {"!reload", "!update", "!mc", "!fn", "!cs"}:
                     handler(connection, channel, username, streamer, tags)
                 else:
                     handler(connection, channel, username, chatters, ignored_users)
