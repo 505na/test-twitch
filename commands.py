@@ -3,6 +3,7 @@ import random
 import logging
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -10,11 +11,37 @@ import urllib.request
 from twitch_auth import refresh_access_token
 
 logger = logging.getLogger("TwitchBot")
+_START_TIME = time.monotonic()
 
 
 def handle_test(connection, channel, username, chatters, ignored_users):
     """!test - Bot test command"""
     connection.privmsg(channel, "✅ Bot działa!")
+
+
+def handle_worktime(connection, channel, username, streamer, tags):
+    """!worktime - Show how long the bot process has been running"""
+    is_streamer = username == streamer
+    is_mod = tags.get("mod") == "1"
+    is_broadcaster = "broadcaster" in tags.get("badges", "")
+
+    if not (is_streamer or is_mod or is_broadcaster):
+        connection.privmsg(
+            channel,
+            "Nie masz uprawnień! Tylko streamer i moderacja mogą sprawdzić czas działania bota.",
+        )
+        return
+
+    elapsed_seconds = max(0, int(time.monotonic() - _START_TIME))
+    days, remaining = divmod(elapsed_seconds, 86400)
+    hours, remaining = divmod(remaining, 3600)
+    minutes, seconds = divmod(remaining, 60)
+
+    uptime = f"{hours:02}:{minutes:02}:{seconds:02}"
+    if days:
+        uptime = f"{days}d {uptime}"
+
+    connection.privmsg(channel, f"Bot działa już: {uptime}.")
 
 
 def handle_buu(connection, channel, username, chatters, ignored_users):
@@ -72,6 +99,15 @@ def handle_bite(connection, channel, username, chatters, ignored_users):
         channel,
         f"{username} gryzie {target}! CatBite "
     )
+
+
+def handle_pozew(connection, channel, username, chatters, ignored_users):
+    """!pozew - Sue a random chatter"""
+    target = get_random_chatter(chatters, ignored_users, username)
+    if not target:
+        connection.privmsg(channel, "Nie ma kogo pozwać! ALERT")
+        return
+    connection.privmsg(channel, f"{username} pozywa {target} do sądu! ⚖️")
 
 
 def handle_myszka(connection, channel, username, chatters, ignored_users):
@@ -134,10 +170,18 @@ def handle_iq(connection, channel, username, chatters, ignored_users):
 
 
 def handle_cmd(connection, channel, username, chatters, ignored_users):
-    """!cmd - List all commands"""
+    """!cmd - List viewer and moderator commands"""
     connection.privmsg(
         channel,
-        "!test | !buu | !fmk | !hug | !kiss | !bite | !myszka | !makowiec | !ship | !60 | !dekiel | !aura | !iq | !gay | !cute | !adopt | !redflag | !greenflag | !jealous | !romantic | !princess | !prince | !princepałki | !princessa | !princepolo | !branie | !randka | !kawa | !cmd | !dc | !classic | !urlop | !reload | !update | !mc | !fn | !cs"
+        "Dla widzów: !test | !buu | !fmk | !hug | !kiss | !bite | !myszka | "
+        "!pozew | !makowiec | !ship | !60 | !dekiel | !aura | !iq | !gay | !cute | "
+        "!adopt | !redflag | !greenflag | !jealous | !romantic | !princess | "
+        "!prince | !princepałki | !princessa | !princepolo | !branie | "
+        "!randka | !kawa | !cmd | !dc | !classic | !urlop"
+    )
+    connection.privmsg(
+        channel,
+        "Dla streamera i moderatorów: !worktime | !reload | !update | !mc | !fn | !cs",
     )
 
 
@@ -463,11 +507,13 @@ def handle_cs(connection, channel, username, streamer, tags):
 # Command registry - maps command names to handler functions
 COMMANDS = {
     "!test": handle_test,
+    "!worktime": handle_worktime,
     "!buu": handle_buu,
     "!fmk": handle_fmk,
     "!hug": handle_hug,
     "!kiss": handle_kiss,
     "!bite": handle_bite,
+    "!pozew": handle_pozew,
     "!myszka": handle_myszka,
     "!makowiec": handle_makowiec,
     "!ship": handle_ship,
@@ -519,7 +565,9 @@ def process_command(msg, connection, channel, username, chatters, ignored_users,
                 if registered_command == "!dc":
                     handler(connection, channel, username, chatters, ignored_users, discord_link)
                 # Special cases that need streamer and Twitch tags
-                elif registered_command in {"!reload", "!update", "!mc", "!fn", "!cs"}:
+                elif registered_command in {
+                    "!worktime", "!reload", "!update", "!mc", "!fn", "!cs"
+                }:
                     handler(connection, channel, username, streamer, tags)
                 else:
                     handler(connection, channel, username, chatters, ignored_users)

@@ -21,6 +21,128 @@ def test_princespolo_does_not_match_princess():
     assert conn.messages == []
 
 
+def test_cmd_lists_viewer_and_moderator_commands_separately():
+    conn = DummyConnection()
+
+    process_command('!cmd', conn, '#test', 'viewer', [], set(), 'discord')
+
+    assert conn.messages == [
+        (
+            '#test',
+            'Dla widzów: !test | !buu | !fmk | !hug | !kiss | !bite | !myszka | '
+            '!pozew | !makowiec | !ship | !60 | !dekiel | !aura | !iq | !gay | !cute | '
+            '!adopt | !redflag | !greenflag | !jealous | !romantic | !princess | '
+            '!prince | !princepałki | !princessa | !princepolo | !branie | '
+            '!randka | !kawa | !cmd | !dc | !classic | !urlop',
+        ),
+        (
+            '#test',
+            'Dla streamera i moderatorów: !worktime | !reload | !update | !mc | !fn | !cs',
+        ),
+    ]
+
+
+def test_pozew_sues_random_chatter_other_than_command_user(monkeypatch):
+    conn = DummyConnection()
+
+    def choose(users):
+        assert users == ['ania']
+        return 'ania'
+
+    monkeypatch.setattr(commands.random, 'choice', choose)
+
+    process_command(
+        '!pozew',
+        conn,
+        '#test',
+        'ola',
+        {'ola', 'ania', 'nightbot'},
+        {'nightbot'},
+        'discord',
+    )
+
+    assert conn.messages == [('#test', 'ola pozywa ania do sądu! ⚖️')]
+
+
+def test_pozew_reports_when_there_is_no_other_chatter():
+    conn = DummyConnection()
+
+    process_command(
+        '!pozew',
+        conn,
+        '#test',
+        'ola',
+        {'ola'},
+        set(),
+        'discord',
+    )
+
+    assert conn.messages == [('#test', 'Nie ma kogo pozwać! ALERT')]
+
+
+def test_worktime_reports_elapsed_process_time(monkeypatch):
+    conn = DummyConnection()
+    monkeypatch.setattr(commands, '_START_TIME', 100)
+    monkeypatch.setattr(commands.time, 'monotonic', lambda: 90161)
+
+    process_command(
+        '!worktime',
+        conn,
+        '#test',
+        'moderator',
+        [],
+        set(),
+        'discord',
+        streamer='streamer',
+        tags={'mod': '1'},
+    )
+
+    assert conn.messages == [('#test', 'Bot działa już: 1d 01:01:01.')]
+
+
+def test_worktime_allows_streamer(monkeypatch):
+    conn = DummyConnection()
+    monkeypatch.setattr(commands, '_START_TIME', 100)
+    monkeypatch.setattr(commands.time, 'monotonic', lambda: 160)
+
+    process_command(
+        '!worktime',
+        conn,
+        '#test',
+        'streamer',
+        [],
+        set(),
+        'discord',
+        streamer='streamer',
+        tags={},
+    )
+
+    assert conn.messages == [('#test', 'Bot działa już: 00:01:00.')]
+
+
+def test_worktime_rejects_regular_viewer():
+    conn = DummyConnection()
+
+    process_command(
+        '!worktime',
+        conn,
+        '#test',
+        'viewer',
+        [],
+        set(),
+        'discord',
+        streamer='streamer',
+        tags={},
+    )
+
+    assert conn.messages == [
+        (
+            '#test',
+            'Nie masz uprawnień! Tylko streamer i moderacja mogą sprawdzić czas działania bota.',
+        )
+    ]
+
+
 def test_randka_pairs_two_random_chatters(monkeypatch):
     conn = DummyConnection()
     monkeypatch.setattr(commands.random, 'sample', lambda users, count: ['ania', 'ola'])

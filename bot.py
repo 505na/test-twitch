@@ -56,7 +56,7 @@ IGNORED_USERS = {
     "streamelements",
     "streamlabs",
     "moobot",
-    "botrixofficial",
+    "BotRixOfficial",
     "tangiabot",
     "own3d",
     "creatisbot",
