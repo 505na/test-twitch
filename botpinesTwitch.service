@@ -1,0 +1,15 @@
+[Unit]
+Description=BotPines Twitch bot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=sosna
+WorkingDirectory=/home/sosna/boty/BotPines-Twitch
+ExecStart=/home/sosna/boty/BotPines-Twitch/.venv/bin/python /home/sosna/boty/BotPines-Twitch/bot.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
