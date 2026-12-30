@@ -61,7 +61,7 @@ def test_pozew_sues_random_chatter_other_than_command_user(monkeypatch):
         'discord',
     )
 
-    assert conn.messages == [('#test', 'ola pozywa ania do sądu! ⚖️')]
+    assert conn.messages == [('#test', '@ola pozywa @ania do sądu! ⚖️')]
 
 
 def test_pozew_reports_when_there_is_no_other_chatter():
@@ -149,7 +149,7 @@ def test_randka_pairs_two_random_chatters(monkeypatch):
 
     process_command('!randka', conn, '#test', 'user', {'ania', 'ola', 'nightbot'}, {'nightbot'}, 'discord')
 
-    assert conn.messages == [('#test', 'ania idzie na randke z ola BLACHARA')]
+    assert conn.messages == [('#test', '@ania idzie na randke z @ola BLACHARA')]
 
 
 def test_randka_requires_two_non_ignored_chatters():
@@ -174,7 +174,7 @@ def test_randka_ignores_bots_case_insensitively(monkeypatch):
         'discord',
     )
 
-    assert conn.messages == [('#test', 'ania idzie na randke z ola BLACHARA')]
+    assert conn.messages == [('#test', '@ania idzie na randke z @ola BLACHARA')]
 
 
 def test_kawa_pairs_two_random_non_bot_chatters(monkeypatch):
@@ -198,7 +198,7 @@ def test_kawa_pairs_two_random_non_bot_chatters(monkeypatch):
     )
 
     assert conn.messages == [
-        ('#test', 'ania chętnie wyskoczy na kawkę z ola peepoCoffee')
+        ('#test', '@ania chętnie wyskoczy na kawkę z @ola peepoCoffee')
     ]
 
 

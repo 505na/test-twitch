@@ -50,7 +50,7 @@ def handle_buu(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Nie ma kogo wystraszyć! sadCat")
         return
-    connection.privmsg(channel, f"{username} straszy {target}! aaaa")
+    connection.privmsg(channel, f"@{username} straszy @{target}! aaaa")
 
 
 def handle_fmk(connection, channel, username, chatters, ignored_users):
@@ -62,9 +62,9 @@ def handle_fmk(connection, channel, username, chatters, ignored_users):
     users = random.sample(valid_users, 3)
     connection.privmsg(
         channel,
-        f"fuck - {users[0]} Segz, "
-        f"marry - {users[1]} peepoLove, "
-        f"kill - {users[2]} Deadge"
+        f"fuck - @{users[0]} Segz, "
+        f"marry - @{users[1]} peepoLove, "
+        f"kill - @{users[2]} Deadge"
     )
 
 
@@ -74,7 +74,7 @@ def handle_hug(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Nie ma nikogo do przytulenia! sadCat")
         return
-    connection.privmsg(channel, f"{username} serdecznie przytula {target} hugg")
+    connection.privmsg(channel, f"@{username} serdecznie przytula @{target} hugg")
 
 
 def handle_kiss(connection, channel, username, chatters, ignored_users):
@@ -85,7 +85,7 @@ def handle_kiss(connection, channel, username, chatters, ignored_users):
         return
     connection.privmsg(
         channel,
-        f"{username} daje buzaka w czółko dla {target} catKISS"
+        f"@{username} daje buzaka w czółko dla @{target} catKISS"
     )
 
 
@@ -97,7 +97,7 @@ def handle_bite(connection, channel, username, chatters, ignored_users):
         return
     connection.privmsg(
         channel,
-        f"{username} gryzie {target}! CatBite "
+        f"@{username} gryzie @{target}! CatBite "
     )
 
 
@@ -107,7 +107,7 @@ def handle_pozew(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Nie ma kogo pozwać! ALERT")
         return
-    connection.privmsg(channel, f"{username} pozywa {target} do sądu! ⚖️")
+    connection.privmsg(channel, f"@{username} pozywa @{target} do sądu! ⚖️")
 
 
 def handle_myszka(connection, channel, username, chatters, ignored_users):
@@ -116,7 +116,7 @@ def handle_myszka(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Za mało osób żeby wybrać! ALERT ")
         return
-    connection.privmsg(channel, f"Dzisiejszą myszką zostaje {target} ohCute")
+    connection.privmsg(channel, f"Dzisiejszą myszką zostaje @{target} ohCute")
 
 
 def handle_makowiec(connection, channel, username, chatters, ignored_users):
@@ -125,7 +125,7 @@ def handle_makowiec(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Nikt nie je makowaca !")
         return
-    connection.privmsg(channel, f"{target} wpierdala makowca monkaO")
+    connection.privmsg(channel, f"@{target} wpierdala makowca monkaO")
 
 
 def handle_ship(connection, channel, username, chatters, ignored_users):
@@ -136,7 +136,7 @@ def handle_ship(connection, channel, username, chatters, ignored_users):
         return
     user1, user2 = random.sample(valid_users, 2)
     percent = random.randint(0, 100)
-    connection.privmsg(channel, f"Ship {user1} z {user2} ma {percent}% Sure")
+    connection.privmsg(channel, f"Ship @{user1} z @{user2} ma {percent}% Sure")
 
 
 def handle_60(connection, channel, username, chatters, ignored_users):
@@ -145,7 +145,7 @@ def handle_60(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Za mało osób żeby wybrać! ALERT ")
         return
-    connection.privmsg(channel, f"Sześćdziesioną dzisiejszego dnia zostaje {target} monkaO")
+    connection.privmsg(channel, f"Sześćdziesioną dzisiejszego dnia zostaje @{target} monkaO")
 
 
 def handle_dekiel(connection, channel, username, chatters, ignored_users):
@@ -154,19 +154,19 @@ def handle_dekiel(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Za mało osób żeby wybrać! ALERT ")
         return
-    connection.privmsg(channel, f"Deklem dzisiejszego dnia zostaje {target} xdx")
+    connection.privmsg(channel, f"Deklem dzisiejszego dnia zostaje @{target} xdx")
 
 
 def handle_aura(connection, channel, username, chatters, ignored_users):
     """!aura - Get today's aura"""
     aura = random.randint(-2, 1000)
-    connection.privmsg(channel, f"{username} ma dzisiaj {aura} Aury baseg")
+    connection.privmsg(channel, f"@{username} ma dzisiaj {aura} Aury baseg")
 
 
 def handle_iq(connection, channel, username, chatters, ignored_users):
     """!iq - Get today's IQ"""
     iq = random.randint(-2, 200)
-    connection.privmsg(channel, f"{username} masz {iq} iq Nerdge")
+    connection.privmsg(channel, f"@{username} masz {iq} iq Nerdge")
 
 
 def handle_cmd(connection, channel, username, chatters, ignored_users):
@@ -208,13 +208,13 @@ def handle_gay(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Za mało osób żeby wybrać! ALERT")
         return
-    connection.privmsg(channel, f"Dzisiejszym gejem zostaje {target} Gayge")
+    connection.privmsg(channel, f"Dzisiejszym gejem zostaje @{target} Gayge")
 
 
 def handle_cute(connection, channel, username, chatters, ignored_users):
     """!cute - user jest w % słodki"""
     percent = random.randint(0, 100)
-    connection.privmsg(channel, f"{username} jest {percent}% słodki/a SoCute ")
+    connection.privmsg(channel, f"@{username} jest {percent}% słodki/a SoCute ")
 
 
 def handle_adopt(connection, channel, username, chatters, ignored_users):
@@ -223,19 +223,19 @@ def handle_adopt(connection, channel, username, chatters, ignored_users):
     if not target:
         connection.privmsg(channel, "Nie ma kogo adoptować! ALERT")
         return
-    connection.privmsg(channel, f"{username} adoptuje {target} :d ")
+    connection.privmsg(channel, f"@{username} adoptuje @{target} :d ")
 
 
 def handle_redflag(connection, channel, username, chatters, ignored_users):
     """!redflag - user jest w % redflagiem"""
     percent = random.randint(0, 100)
-    connection.privmsg(channel, f"{username} jest {percent}% redflagiem redFLG ")
+    connection.privmsg(channel, f"@{username} jest {percent}% redflagiem redFLG ")
 
 
 def handle_greenflag(connection, channel, username, chatters, ignored_users):
     """!greenflag - user jest w % greenflagiem"""
     percent = random.randint(0, 100)
-    connection.privmsg(channel, f"{username} jest {percent}% greenflagiem greenFLG ")
+    connection.privmsg(channel, f"@{username} jest {percent}% greenflagiem greenFLG ")
 
 
 def handle_jealous(connection, channel, username, chatters, ignored_users):
@@ -245,25 +245,25 @@ def handle_jealous(connection, channel, username, chatters, ignored_users):
         connection.privmsg(channel, "Nie ma o kogo być zazdrosnym! ALERT")
         return
     percent = random.randint(0, 100)
-    connection.privmsg(channel, f"{username} jest {percent}% zazdrosny/a o {target} catLook ")
+    connection.privmsg(channel, f"@{username} jest {percent}% zazdrosny/a o @{target} catLook ")
 
 
 def handle_romantic(connection, channel, username, chatters, ignored_users):
     """!romantic - user jest w % romantyczny"""
     percent = random.randint(0, 100)
-    connection.privmsg(channel, f"{username} jest {percent}% romantyczny/a  Romantic ")
+    connection.privmsg(channel, f"@{username} jest {percent}% romantyczny/a  Romantic ")
 
 
 def handle_Princess(connection, channel, username, chatters, ignored_users):
     """!Princess - user jest w % księżniczką"""
     percent = random.randint(0, 100)
-    connection.privmsg(channel, f"{username} jest {percent}% księżniczką princess ")
+    connection.privmsg(channel, f"@{username} jest {percent}% księżniczką princess ")
 
 
 def handle_Prince(connection, channel, username, chatters, ignored_users):
     """!Prince - user jest w % księciem"""
     percent = random.randint(0, 100)
-    connection.privmsg(channel, f"{username} jest {percent}% księciem prince ")
+    connection.privmsg(channel, f"@{username} jest {percent}% księciem prince ")
 
 def handle_branie(connection, channel, username, chatters, ignored_users):
     """!branie - randomuser ma branie na randomuser"""
@@ -272,7 +272,7 @@ def handle_branie(connection, channel, username, chatters, ignored_users):
         connection.privmsg(channel, "Za mało osób na czacie żeby wybrać! ALERT")
         return
     user1, user2 = random.sample(valid_users, 2)
-    connection.privmsg(channel, f"{user1} ma branie na {user2}! onniewie ")
+    connection.privmsg(channel, f"@{user1} ma branie na @{user2}! onniewie ")
 
 
 def handle_randka(connection, channel, username, chatters, ignored_users):
@@ -283,7 +283,7 @@ def handle_randka(connection, channel, username, chatters, ignored_users):
         connection.privmsg(channel, "Za mało osób na czacie żeby wybrać! ALERT")
         return
     user1, user2 = random.sample(valid_users, 2)
-    connection.privmsg(channel, f"{user1} idzie na randke z {user2} BLACHARA")
+    connection.privmsg(channel, f"@{user1} idzie na randke z @{user2} BLACHARA")
 
 
 def handle_kawa(connection, channel, username, chatters, ignored_users):
@@ -296,13 +296,13 @@ def handle_kawa(connection, channel, username, chatters, ignored_users):
     user1, user2 = random.sample(valid_users, 2)
     connection.privmsg(
         channel,
-        f"{user1} chętnie wyskoczy na kawkę z {user2} peepoCoffee",
+        f"@{user1} chętnie wyskoczy na kawkę z @{user2} peepoCoffee",
     )
 
 
 def handle_classic(connection, channel, username, chatters, ignored_users):
     """!classic - user samo się klikło Kek """
-    connection.privmsg(channel, f"{username} samo się klikło Kek ")
+    connection.privmsg(channel, f"@{username} samo się klikło Kek ")
 
 def handle_urlop(connection, channel, username, chatters, ignored_users):
     """!urlop - ide na urlop """
@@ -311,17 +311,17 @@ def handle_urlop(connection, channel, username, chatters, ignored_users):
 
 def handle_princepałki(connection, channel, username, chatters, ignored_users):
     """!princepałki - Special prince response"""
-    connection.privmsg(channel, f"{username} IDZ I SE KUP! Clap")
+    connection.privmsg(channel, f"@{username} IDZ I SE KUP! Clap")
 
 
 def handle_princessa(connection, channel, username, chatters, ignored_users):
     """!princessa - Special princess response"""
-    connection.privmsg(channel, f"{username} NIE MAM, KUP SE! Clap")
+    connection.privmsg(channel, f"@{username} NIE MAM, KUP SE! Clap")
 
 
 def handle_princepolo(connection, channel, username, chatters, ignored_users):
     """!princepolo - Special prince response"""
-    connection.privmsg(channel, f"{username} NIE MAM, IDZ I SE KUP! Clap")
+    connection.privmsg(channel, f"@{username} NIE MAM, IDZ I SE KUP! Clap")
 
 
 def handle_reload(connection, channel, username, streamer, tags):
